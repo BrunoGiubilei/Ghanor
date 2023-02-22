@@ -1,4 +1,18 @@
-# Ghanor
+# Personagens
+
+## Ruff Ghanor
+## Korin
+## Bellitz
+
+# Cenários
+
+# Santos
+
+# Poderes
+
+# Inimigos
+
+# Chefes
 
 Jogo deve ter todos os personagens dos livros e da campanha de RPG jogáveis, cada personagem teria uma habilidade e um limitador de tempo, por exemplo, 
 Rilde começaria sem nenhuma armadura e iria evoluindo até virar um animal incontrolável. iorground teria o tempo de vida envelhecendo e ficando fraco. 
