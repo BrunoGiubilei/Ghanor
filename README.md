@@ -1,18 +1,38 @@
-# Personagens
+# Personagens Jogáveis
 
 ## Ruff Ghanor
 ## Korin
+## Prior
 ## Bellitz
+## Johrgrund
+## Hilde (confirmar grafia)
+## Dunnius
+## Niccolas
+## Feldon
+## Braulius Minimus III
+
+# Personagens NPC
+
+## Thodin
 
 # Cenários
 
+## Mosteiro de São Arnaldo
+## Pântanos Cinzentos
+
 # Santos
+
+## São Arnaldo
 
 # Poderes
 
 # Inimigos
 
 # Chefes
+
+## Zamir
+## Áxia
+## Hélios Tiberaki (confirmar grafia)
 
 Jogo deve ter todos os personagens dos livros e da campanha de RPG jogáveis, cada personagem teria uma habilidade e um limitador de tempo, por exemplo, 
 Rilde começaria sem nenhuma armadura e iria evoluindo até virar um animal incontrolável. iorground teria o tempo de vida envelhecendo e ficando fraco. 
