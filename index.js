@@ -81,53 +81,9 @@ const app = {
     },
     goLeft() {
         app.personWPosition = app.personWPosition - app.constant;
-
-        if (!app.runing) {
-            app.runing = true;
-            app.timeInit = new Date().getTime();
-
-        } else if ((app.timeInit + 200) <= new Date().getTime()) {            
-            app.runing = false;  
-            
-            setTimeout(() => {
-                app.personWPosition = app.personWPosition - app.constant;
-            }, 100);
-
-                setTimeout(() => {
-                    app.personWPosition = app.personWPosition - app.constant;
-                }, 200);
-
-                    setTimeout(() => {
-                        app.personWPosition = app.personWPosition - app.constant;
-                    }, 270); 
-        } else {
-            app.personWPosition = app.personWPosition - app.constant;
-        }
     },
     goRight() {
         app.personWPosition = app.personWPosition + app.constant;
-
-        if (!app.runing) {
-            app.runing = true;
-            app.timeInit = new Date().getTime();
-
-        } else if ((app.timeInit + 200) <= new Date().getTime()) {            
-            app.runing = false;
-
-            setTimeout(() => {
-                app.personWPosition = app.personWPosition + app.constant;
-            }, 100);
-
-                setTimeout(() => {
-                    app.personWPosition = app.personWPosition + app.constant;
-                }, 200);
-
-                    setTimeout(() => {
-                        app.personWPosition = app.personWPosition + app.constant;
-                    }, 270);         
-        } else {
-            app.personWPosition = app.personWPosition + app.constant;
-        }
     }
 };
 

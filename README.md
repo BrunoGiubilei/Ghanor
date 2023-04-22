@@ -1,38 +1,73 @@
 # Personagens Jogáveis
 
 ## Ruff Ghanor
+## Áxia
 ## Korin
 ## Prior
 ## Bellitz
 ## Johrgrund
 ## Hilde (confirmar grafia)
+## Diana (confirmar grafia)
 ## Dunnius
 ## Niccolas
 ## Feldon
 ## Braulius Minimus III
+## Elfo pai solteiro (não lembro o nome)
 
 # Personagens NPC
 
 ## Thodin
+## Bruxa do mosteiro de São Arnaldo (não lembro o nome)
+## Velho da ponte dos enigmas (não lembro o nome)
+## Cabeça em óleo negro (não lembro o nome)
+## Demônio em forma de leão (não lembro o nome)
+## A elfa memória (não lembro o nome)
+## Alto Coveiro (não lembro o nome)
+## Rainha exsanguinada (não lembro o nome)
+## Madre Hélene
+## A Morte
 
 # Cenários
 
 ## Mosteiro de São Arnaldo
+## Covil de Zamir (não lembro o nome do reino)
 ## Pântanos Cinzentos
+## Abismo Sereno
+## Lago de Pó
+## Cidade de Ghanor
+## Mattora
+## Utteria
+## Vanilha (confirmar grafia)
+## Mosteiro dos monges calados, onde tem um portal para os deuses
+## Montanha de Thodin
+## Poço do Inferno de Thodin (lembrar nome)
+## Montanha onde tem a caverna onde Ruff foi encontrado (lembrar nome)
+## Kottar
+## Zibrene
 
 # Santos
 
 ## São Arnaldo
+## Santo Oto (ver grafia)
+## Santo Enzo
 
 # Poderes
 
 # Inimigos
+## Mortos vivos
+## Soldados inimigos
+## Anjos de Murbrok
+## Familiares da Rainha exsanguinada
+## Reis espectrais dos 3 reinos
 
 # Chefes
 
 ## Zamir
-## Áxia
-## Hélios Tiberaki (confirmar grafia)
+## Áxia, Dama de Ferro
+## Ellius Tyberax
+## Murbrok (confirmar grafia)
+## Baal
+## Os 3 reis,  Oz de Osbourne e Alice Macooper
 
 Jogo deve ter todos os personagens dos livros e da campanha de RPG jogáveis, cada personagem teria uma habilidade e um limitador de tempo, por exemplo, 
 Rilde começaria sem nenhuma armadura e iria evoluindo até virar um animal incontrolável. iorground teria o tempo de vida envelhecendo e ficando fraco. 
