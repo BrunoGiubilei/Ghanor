@@ -8,14 +8,26 @@
 
 	var ZW = 80, ZH = 36; // dimensões de cada zona em tiles
 	var WORLD_W = ZW * 2, WORLD_H = ZH * 2;
+	G.ZONE_W = ZW;
+	G.ZONE_H = ZH;
 
-	// Progresso persistente (habilidades, vida máxima, santuário).
+	// Progresso persistente (habilidades, vida máxima, santuário, bênçãos).
 	G.progress = {
 		abilities: { doubleJump: false, dash: false, wallJump: false },
 		maxHp: 5,
 		shrine: null,
-		bossDefeated: false
+		bossDefeated: false,
+		blessings: {}
 	};
+
+	// Santos dos santuários: cada zona tem um santo protetor.
+	G.saints = {
+		arnaldo: { name: 'São Arnaldo', boon: 'Bênção da Guarda', desc: '+1 coração máximo', glyph: '✚', color: '#c9a15a' },
+		imuen: { name: 'Santa Imuen', boon: 'Véu da Santa', desc: 'ficar parado esconde você dos inimigos', glyph: '◌', color: '#7fa86a' },
+		crysnia: { name: 'Santa Crysnia', boon: 'Silêncio Sagrado', desc: 'invulnerabilidade maior após o dano', glyph: '☾', color: '#7ee8ff' },
+		amelia: { name: 'Santa Amélia', boon: 'Olho do Saber', desc: 'revela o mapa da região', glyph: '✦', color: '#e8a24e' }
+	};
+	var SHRINE_SAINT = { mosteiro: 'arnaldo', pantanoso: 'imuen', abismo: 'crysnia', cidade: 'amelia' };
 
 	var ZONES = [
 		{
@@ -41,7 +53,8 @@
 	   P spawn   S santuário   H vida extra
 	   A pulo duplo   D dash   W wall jump
 	   b porta azul (pulo duplo)  r vermelha (dash)  k preta (wall jump)
-	   1 morto-vivo  2 morcego  3 familiar atirador  4 anjo de Murbrok
+	   1 morto-vivo  2 morcego  3 familiar atirador  4 anjo de Mubruk  5 soldado
+	   u Ulma  h Madre Helène  p Velho da Ponte  z Cabeça de Zamir  d A Morte
 	   Z chefe   T tocha   C cristal   M estátua                          */
 
 	var mosteiro = [
@@ -74,7 +87,7 @@
 		'#' + rep('.', 29) + '##' + rep('.', 6) + '##',
 		'#' + rep('.', 2) + rep('=', 5) + rep('.', 22) + '##' + rep('.', 6) + '##',
 		'#' + rep('.', 29) + '##' + rep('.', 6) + '##',
-		'#' + rep('.', 11) + 'T' + rep('.', 2) + 'P' + rep('.', 4) + 'S' + rep('.', 3) + 'M' + rep('.', 25) + '1',
+		'#' + rep('.', 8) + 'u' + rep('.', 2) + 'T' + rep('.', 2) + 'P' + rep('.', 4) + 'S' + rep('.', 3) + 'M' + rep('.', 5) + 'h' + rep('.', 19) + '1',
 		'######....' + rep('#', 70),
 		'######....'.padEnd(ZW, '#'),
 		'######....'.padEnd(ZW, '#'),
@@ -97,7 +110,7 @@
 		'#' + rep('.', 49) + rep('#', 17),
 		'#' + rep('.', 65) + '#',
 		'#' + rep('.', 65) + '#',
-		'#' + rep('.', 49) + 'b' + rep('.', 9) + 'D' + rep('.', 5) + '#',
+		'#' + rep('.', 49) + 'b' + rep('.', 4) + 'p' + rep('.', 4) + 'D' + rep('.', 5) + '#',
 		'#' + rep('.', 43) + rep('#', 23),
 		'#' + rep('.', 30) + '1',
 		'#' + rep('.', 27) + rep('=', 5),
@@ -146,7 +159,7 @@
 		'#',
 		'#' + rep('.', 15) + rep('=', 5) + rep('.', 19) + rep('=', 7),
 		'#',
-		'#' + rep('.', 7) + 'S',
+		'#' + rep('.', 4) + 'd' + rep('.', 2) + 'S',
 		'#' + rep('#', 12),
 		'#' + rep('.', 39) + '2',
 		'#' + rep('.', 59) + 'C',
@@ -191,7 +204,7 @@
 		'#',
 		'#',
 		'#',
-		'#' + rep('.', 19) + 'Z' + rep('.', 13) + 'M' + rep('.', 9) + '1' + rep('.', 5) + 'T' + rep('.', 9) + 'S',
+		'#' + rep('.', 19) + 'Z' + rep('.', 13) + 'M' + rep('.', 2) + 'z' + rep('.', 6) + '5' + rep('.', 5) + 'T' + rep('.', 9) + 'S',
 		'#' + rep('#', 69) + rep('.', 4) + rep('#', 6),
 		'#' + rep('#', 69) + rep('.', 4) + rep('#', 6),
 		'#' + rep('#', 69) + rep('.', 4) + rep('#', 6),
@@ -225,6 +238,7 @@
 		shrines: [],
 		pickups: [],
 		enemySpawns: [],
+		npcSpawns: [],
 		bossSpawn: null,
 		decor: [],
 
@@ -235,6 +249,7 @@
 			this.shrines = [];
 			this.pickups = [];
 			this.enemySpawns = [];
+			this.npcSpawns = [];
 			this.decor = [];
 			this.bossSpawn = null;
 
@@ -288,17 +303,22 @@
 
 			switch (ch) {
 				case 'P': this.spawn = { x: px, y: py }; break;
-				case 'S': this.shrines.push({ x: px + T() / 2, y: py + T(), id: z.id, name: z.name }); break;
-				case 'A': this.pickups.push(this.makePickup('doubleJump', 'Salto de Santo Oto', 'Pulo duplo', px + T() / 2, py + T() / 2)); break;
+				case 'S': this.shrines.push({ x: px + T() / 2, y: py + T(), id: z.id, name: z.name, saint: SHRINE_SAINT[z.id] }); break;
+				case 'A': this.pickups.push(this.makePickup('doubleJump', 'Salto de Santo Otto', 'Pulo duplo', px + T() / 2, py + T() / 2)); break;
 				case 'D': this.pickups.push(this.makePickup('dash', 'Ímpeto de Ghanor', 'Dash', px + T() / 2, py + T() / 2)); break;
 				case 'W': this.pickups.push(this.makePickup('wallJump', 'Garras do Devorador', 'Escalar paredes', px + T() / 2, py + T() / 2)); break;
 				case 'H': this.pickups.push(this.makePickup('health', 'Relíquia sagrada', 'Vida extra', px + T() / 2, py + T() / 2)); break;
 				case 'b': pushGate(G.T_GATE_B); break;
 				case 'r': pushGate(G.T_GATE_R); break;
 				case 'k': pushGate(G.T_GATE_K); break;
-				case '1': case '2': case '3': case '4':
+				case '1': case '2': case '3': case '4': case '5':
 					this.enemySpawns.push({ type: +ch, x: px + T() / 2, y: py + T() / 2 });
 					break;
+				case 'u': this.npcSpawns.push({ id: 'ulma', x: px + T() / 2, y: py + T() }); break;
+				case 'h': this.npcSpawns.push({ id: 'helene', x: px + T() / 2, y: py + T() }); break;
+				case 'p': this.npcSpawns.push({ id: 'ponte', x: px + T() / 2, y: py + T() }); break;
+				case 'z': this.npcSpawns.push({ id: 'zamir', x: px + T() / 2, y: py + T() }); break;
+				case 'd': this.npcSpawns.push({ id: 'morte', x: px + T() / 2, y: py + T() }); break;
 				case 'Z': this.bossSpawn = { x: px + T() / 2, y: py + T() }; break;
 				case 'T': this.decor.push({ type: 'torch', x: px + T() / 2, y: py + T() / 2 }); break;
 				case 'C': this.decor.push({ type: 'crystal', x: px + T() / 2, y: py + T() / 2 }); break;

@@ -9,6 +9,7 @@
 		ArrowDown: 'down', KeyS: 'down',
 		Space: 'jump',
 		KeyJ: 'attack', KeyX: 'attack',
+		KeyE: 'interact',
 		KeyK: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash',
 		Escape: 'pause', KeyP: 'pause',
 		Enter: 'confirm',
@@ -18,7 +19,7 @@
 	};
 
 	var padMap = { // índice do botão -> ação
-		0: 'jump', 1: 'dash', 2: 'attack', 5: 'dash',
+		0: 'jump', 1: 'dash', 2: 'attack', 3: 'interact', 5: 'dash',
 		9: 'pause', 12: 'up', 13: 'down', 14: 'left', 15: 'right'
 	};
 

@@ -1,104 +1,151 @@
+# Ghanor - A Lenda do Devorador
+
+Jogo de plataforma ambientado no Mundo de Ghanor, universo dos Nerdcasts de RPG da Jovem Nerd
+(mestrados por Alexandre Ottoni e depois por Leonel Caldela) e dos romances de Leonel Caldela.
+O jogador pode escolher personagens dos livros e das campanhas para se aventurar.
+
+## Fontes do lore
+
+- **[L1]** *A Lenda de Ruff Ghanor - O Garoto-Cabra* (Livro 1, Leonel Caldela).
+- **[RPG]** *Ghanor RPG - Livro Básico* (Jambô), em `pdfs/`.
+- **[N]** Anotações de lore do projeto.
+- **[?]** A confirmar / marcado "(Corrigir)" nas anotações.
+
+## Estado atual do jogo
+
+Plataforma 2D em canvas (`index.html` + `js/`): Ruff jogável, 4 zonas (Mosteiro de São Arnaldo,
+Cidade de Ghanor, Pântanos Cinzentos e Abismo Sereno), 3 portas de habilidade, santuários,
+inimigos e o chefe Zamir.
+
 # Personagens Jogáveis
 
-## Ruff Ghanor
-## Áxia
-## Korin
-## Prior
-## Bellitz
-## Johrgrund
-## Hilde (confirmar grafia)
-## Diana (confirmar grafia)
-## Dunnius
-## Niccolas
-## Feldon
-## Braulius Minimus III
-## Elfo pai solteiro (não lembro o nome)
+Cada personagem teria uma habilidade própria e um limitador de tempo. Se o personagem morrer,
+seu espectro pode auxiliar em cenários do jogo, onde as habilidades dele são potencializadas.
+
+- **Ruff Ghanor** [N][L1] - tempo limitado na transformação completa de Devorador.
+- **Áxia** [N][L1][RPG]
+- **Korin** [N][L1][RPG] - o que menos sofre com o tempo.
+- **Prior** [N][L1] - vai virando Robgoblin aos poucos.
+- **Bellitz** [N][RPG] - anja guerreira.
+- **Johrgrund** [N][RPG] - gigante; envelhece e enfraquece com o tempo.
+- **Hild** [N] - também citada como **Hild Osso-Oco** [RPG]; começa sem armadura e evolui
+  até virar um animal incontrolável.
+- **Diana** [N][RPG]
+- **Dunnius** [N][L1]
+- **Niccolas** [N][L1]
+- **Feldon / Delfon** [N] - o RPG usa **Feldon**, herói fundador dos Guardiões do Néctar [RPG].
+- **Alma** [N] - não encontrada como personagem nas fontes consultadas [?].
+- **Braulius Minimus III** [N] - não encontrado nas fontes consultadas [?].
+- **Elfo pai solteiro** [N antigo] - nome desconhecido; pode ser Feldon [?].
 
 # Personagens NPC
 
-## Thodin
-## Bruxa do mosteiro de São Arnaldo (não lembro o nome)
-## Velho da ponte dos enigmas (não lembro o nome)
-## Cabeça em óleo negro (não lembro o nome)
-## Demônio em forma de leão (não lembro o nome)
-## A elfa memória (não lembro o nome)
-## Alto Coveiro (não lembro o nome)
-## Rainha exsanguinada (não lembro o nome)
-## Madre Hélene
-## A Morte
+- **Thondin** [N][L1] - ferreiro anão, associado ao "Poço do Inferno".
+- **Ulma** [N][L1] - a bruxa do Mosteiro de São Arnaldo [N antigo].
+- **Velho da Ponte** [N] - o velho da ponte dos enigmas [RPG]. [?]
+- **Cabeça de Zamir** [N] - a "cabeça em óleo negro" das anotações antigas. [?]
+- **Demônio preso na estátua de leão** [N]. [?]
+- **Elfa memória** [N]. [?]
+- **Alto Coveiro** [N][RPG] - autoridade máxima sobre a morte. [?]
+- **Rainha Exsanguinada** [N][RPG] - tem um castelo. [?]
+- **Madre Helène** [N] - o RPG cita a mártir **Santa Helène** [RPG].
+- **A Morte** [N]
+- **Rion** [L1] - irmão de Ruff.
 
 # Cenários
 
-## Mosteiro de São Arnaldo
-## Covil de Zamir (não lembro o nome do reino)
-## Pântanos Cinzentos
-## Abismo Sereno
-## Lago de Pó
-## Cidade de Ghanor
-## Mattora
-## Utteria
-## Vanilha (confirmar grafia)
-## Mosteiro dos monges calados, onde tem um portal para os deuses
-## Montanha de Thodin
-## Poço do Inferno de Thodin (lembrar nome)
-## Montanha onde tem a caverna onde Ruff foi encontrado (lembrar nome)
-## Kottar
-## Zibrene
+Cada cenário do jogo corresponde a um arco ou trecho do livro/campanha. Personagens que estiveram
+ali na história têm vantagem, mas o uso progressivo do personagem pelo jogador limita isso:
+por exemplo, usar Ruff na busca pela auréola "perde" vantagens na luta contra Mubruk.
+
+- **Mosteiro de São Arnaldo / Cidadela de São Arnaldo** [N][L1][RPG]
+- **Covil de Zamir** [N]
+- **Pântanos Cinzentos** [N][RPG]
+- **Abismo Sereno** [N][RPG]
+- **Prisão de Rocha Celeste** [N][RPG] - Rocha Celeste se ergueu como fortaleza.
+- **Lago de Pó** [N][L1] - é uma cidade [L1].
+- **Cidade de Ghanor** [N]
+- **Mattora** [N][RPG]
+- **Utteria** [N][RPG]
+- **Vammira** [N][RPG] - antes anotada como "Vanilha".
+- **Mosteiro de Santa Crysnia** [N][RPG]
+- **Montanha de Thondin** [N][L1]
+- **Kottar** [N][RPG]
+- **Zibrene** [N][RPG]
+- **Floresta Alta** [N][RPG] - floresta élfica.
+- **Castelo da Rainha Exsanguinada** [RPG]
+- **Arcanium** [L1] - veios do metal mágico verde-azulado.
+- **Poço do Inferno de Thondin** [N antigo] - nome a lembrar [?].
+- **Montanha onde Ruff foi encontrado** [N antigo] - nome a lembrar [?].
 
 # Santos
 
-## São Arnaldo
-## Santo Oto (ver grafia)
-## Santo Enzo
+Santuários de adoração permitem rezar e receber uma habilidade específica do santo. Se o jogador
+escolher um santo como protetor antes, ele desbloqueia habilidades especiais dele.
 
-# Poderes
+No jogo: cada santuário tem um santo e rezar (tecla E) concede uma bênção permanente:
+São Arnaldo (+1 coração máximo), Santa Imuen (véu: parado, você some da vista dos inimigos),
+Santa Crysnia (invulnerabilidade maior após dano) e Santa Amélia (revela o mapa da região).
+
+- **São Arnaldo** [N][L1][RPG]
+- **Santa Crysnia** [N][RPG]
+- **Santa Imuen** [N][RPG] - poder de invisibilidade [L1].
+- **São Theodric** [N][RPG] - santo combatente, devoto.
+- **Santo Otto** [N][L1][RPG] - o jogo usa no "Salto de Santo Otto".
+- **Santo Enzo** [N] - não encontrado nas fontes consultadas [?].
+- **Santa Amélia** [N][L1][RPG] - guardiã do conhecimento; tinha uma Ordem.
+- **Santa Helène** [N][RPG] - mártir.
+
+# Poderes e progressão cromática
+
+A evolução arcanística, santificada ou humana depende de ambientes mais quentes (a manhã de um dia,
+o calor de um vulcão, a presença de um dragão ou os poderes psicodélicos e coloridos dos deuses).
+
+A evolução cromática vai do vermelho ao multicolorido, sendo o preto o mais forte entre os mortais
+(poder direto do óleo negro):
+
+- **vermelho** = fúria - Animorfos, humanoides com habilidades atípicas, demônios e dragões.
+- **azul** = santidade na terra - monges, clérigos, priores.
+- **verde** = magia simples - bruxas, fadas, magos, feiticeiros.
+- **dourado** = santidade no céu - anjos.
+- **cinza** = espectral - espíritos corrompidos, mortos-vivos.
+- **preto** = magia negra - qualquer criatura exposta ao óleo negro.
+- **multicores** = deidade - deuses.
+
+Batalhas mais perigosas acontecem em ambientes de frio, escuridão, chuva ou água.
 
 # Inimigos
-## Mortos vivos
-## Soldados inimigos
-## Anjos de Murbrok
-## Familiares da Rainha exsanguinada
-## Reis espectrais dos 3 reinos
+
+- **Mortos Vivos** [N]
+- **Soldados** [N] - soldados de Zamir, os hobgoblins [L1].
+- **Anjos de Mubruk** [N][RPG] - Mubruk é o anjo da anunciação [RPG].
+- **Baal** [N][RPG] - o maior dos demônios, vencido por Ruff [RPG].
+- **Os 3 filhos de Áxia, os Cavaleiros do Caos** [N][RPG] - meio-demônios [RPG].
+- **Familiares da Rainha Exsanguinada** [N antigo]
+- **Reis espectrais dos 3 reinos** [N antigo]
 
 # Chefes
 
-## Zamir
-## Áxia, Dama de Ferro
-## Ellius Tyberax
-## Murbrok (confirmar grafia)
-## Baal
-## Os 3 reis,  Oz de Osbourne e Alice Macooper
+- **Zamir** [N][L1] - capítulo "Zamir" no Livro 1.
+- **Áxia, Dama de Ferro** [N antigo]
+- **Ellius Tyberax** [N antigo] - não encontrado nas fontes consultadas [?].
+- **Mubruk** [N antigo] - o RPG o descreve como anjo/governante; confirmar se é chefe [?].
+- **Baal** [N][RPG]
+- **Os 3 reis, Oz de Osbourne e Alice Macooper** [N antigo] - a confirmar [?].
 
-Jogo deve ter todos os personagens dos livros e da campanha de RPG jogáveis, cada personagem teria uma habilidade e um limitador de tempo, por exemplo, 
-Rilde começaria sem nenhuma armadura e iria evoluindo até virar um animal incontrolável. iorground teria o tempo de vida envelhecendo e ficando fraco. 
-Ruff teria seu tempo limitado com a transformação completa de devorador. Corin seria o que menos teria o tempo danificado. 
-O Prior iria aos poucos virando um Robgoblin. Se caso o personagem morrer, seu espectro pode auxiliar em cenários do jogo onde eles tem suas habilidades aumentadas.
+# Mecânicas de design
 
-Cada cenário do jogo, seria um arco ou trecho do livro onde os personagens que estiveram ali no livro ou nas campanhas oficiais,
-poderiam ter vantagem, mas para o player isso seria delimitado pelo uso progressivo, ou seja, se por acaso o player decidir usar Ruff na busca pela aureola, 
-ele "perderia" vantagens na luta contra Mubrook.
+- Cada cenário seria um arco ou trecho do livro, com vantagens para quem esteve ali na história.
+- Personagens jogáveis com habilidade + limitador de tempo; espectro auxiliar após a morte.
+- Escolha de santo protetor e poderes recebidos em santuários.
+- Ambientes hostis (frio, escuro, chuva, água) e ambientes de evolução (calor, dragão, deuses).
+- Progressão cromática dos poderes (ver acima).
 
-Terão cenários de adoração a determinado santo, onde o player vai poder rezar por ele e obter uma habilidade específica do santo. 
-Caso o player escolher o santo antes como seu protetor, ele terá habilidades especiais dele.
+# Pendências
 
-Outro fator é de batalhas mais perigosas seriam em ambientes de frio, escuro, chuva ou água.
-
-Momentos de evolução dos personagens arcanicamente, santificado ou humano, dependeriam de ambientes mais quentes, 
-como a manhã de um dia, o calor de um vulcão, a presença de um dragão ou os poderes psicodélicos e coloridos dos deuses.
-
-A evolução cromática de poderes seria do vermelho, azul, verde, dourado, cinza, preto e multicores. Sendo o preto o mais forte dentre os mortais, 
-pois seria o poder direto do óleo negro.
-
-vermelho = fúria - Animorfos, humoides com habilidades atípicas, demônios e dragões 
-
-azul = santidade na terra - monges, clérigos, priores
-
-verde = magia simples, bruxas, fadas, magos, feiticeiros
-
-dourado =  santidade no céu - anjos
-
-cinza = espectral - espíritos corrompidos, mortos vivos
-
-preto = magia negra - Qualquer criatura que tenha sido exposta ao óleo negro
-
-multicores = deidade - Deuses 
+- Nomes marcados "(Corrigir)": Velho da Ponte, Demônio preso na estátua de leão, Elfa memória,
+  Alto Coveiro, Rainha Exsanguinada.
+- **Alma**, **Santo Enzo**, **Braulius Minimus III** e **Delfon** não aparecem nas fontes consultadas.
+- **Mubruk**: o jogo usava "Murbrok"; o RPG confirma **Mubruk**.
+- **Santo Oto** foi corrigido para **Santo Otto** no jogo.
+- Papel de **Mubruk** (chefe ou aliado?) e de **Bellitz** (anja) a definir no jogo.

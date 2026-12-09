@@ -32,6 +32,8 @@
 		this.dead = false;
 		this.animT = 0;
 		this.squash = 1;
+		this.stillT = 0;
+		this.invisible = false;
 		this.prevVy = 0;
 		this.dropThrough = false;
 		this.respawn = { x: x, y: y };
@@ -194,6 +196,12 @@
 
 			this.squash = G.lerp(this.squash, 1, Math.min(1, dt * 14));
 
+			// Véu da Santa Imuen: parado por um instante, some da vista dos inimigos
+			var still = ax === 0 && Math.abs(this.vx) < 5 && this.grounded &&
+				this.dashT <= 0 && this.attackT <= 0;
+			this.stillT = still ? this.stillT + dt : 0;
+			this.invisible = !!G.progress.blessings.imuen && this.stillT > 1.2;
+
 			// Espinhos
 			if (this.inv <= 0 && level.spikeAt(this.x + this.w / 2, this.y + this.h - 4)) {
 				this.hurt(2, this.x);
@@ -214,7 +222,7 @@
 		hurt: function (dmg, fromX) {
 			if (this.inv > 0 || this.dashT > 0 || this.dead) return;
 			this.hp -= dmg;
-			this.inv = 1.0;
+			this.inv = G.progress.blessings.crysnia ? 1.6 : 1.0;
 			this.hurtT = 0.28;
 			var dir = (this.x + this.w / 2) < fromX ? -1 : 1;
 			this.vx = dir * 300;
@@ -251,32 +259,22 @@
 
 			var cx = this.x + this.w / 2;
 			var feet = this.y + this.h;
-			var sprite = G.sprites.get('ruff');
+			var flip = this.facing < 0;
+
+			// escolhe a animação pelo estado
+			var anim = 'ruff_idle';
+			if (this.hurtT > 0.12) anim = 'ruff_hurt';
+			else if (this.attackT > 0) anim = 'ruff_attack';
+			else if (this.dashT > 0) anim = 'ruff_dash';
+			else if (!this.grounded) anim = this.wallSliding ? 'ruff_wall' : (this.vy < 0 ? 'ruff_jump' : 'ruff_fall');
+			else if (Math.abs(this.vx) > 20) anim = 'ruff_run';
+
+			if (!G.pixel.has(anim)) anim = 'ruff_idle';
 
 			ctx.save();
-			ctx.translate(cx, feet);
-			ctx.scale(this.facing, 1);
-			var sy = this.squash;
-			var sx = 2 - this.squash;
-			ctx.scale(sx, sy);
-
-			if (sprite) {
-				ctx.imageSmoothingEnabled = false;
-				ctx.drawImage(sprite, -15, -39, 30, 39);
-			} else {
-				// fallback desenhado: pequeno guerreiro encapuzado
-				ctx.fillStyle = this.hurtT > 0 ? '#ffb0a0' : '#8a6a4a';
-				ctx.fillRect(-7, -20, 14, 14);
-				ctx.fillStyle = '#d8b08a';
-				ctx.fillRect(-5, -30, 10, 10);
-				ctx.fillStyle = '#5a4030';
-				ctx.fillRect(-6, -32, 12, 6);
-				ctx.fillStyle = '#3a2a1e';
-				ctx.fillRect(-8, -6, 6, 6);
-				ctx.fillRect(2, -6, 6, 6);
-				ctx.fillStyle = '#c0c4cc';
-				ctx.fillRect(8, -24, 3, 16);
-			}
+			if (this.invisible) ctx.globalAlpha = 0.25;
+			ctx.imageSmoothingEnabled = false;
+			G.pixel.draw(ctx, anim, cx, feet, { flip: flip, time: this.animT + time * 0 });
 
 			// rastro de ataque
 			if (this.attackT > 0) {
@@ -285,11 +283,10 @@
 				ctx.strokeStyle = '#fff3c4';
 				ctx.lineWidth = 3;
 				ctx.beginPath();
-				ctx.arc(6, -16, 20, -Math.PI / 2 + a * 1.4, Math.PI / 2 - a * 0.4);
+				ctx.arc(cx + this.facing * 8, feet - 18, 16, -Math.PI / 2 + a * 1.4, Math.PI / 2 - a * 0.4);
 				ctx.stroke();
 				ctx.globalAlpha = 1;
 			}
-
 			ctx.restore();
 
 			// escudo em i-frames

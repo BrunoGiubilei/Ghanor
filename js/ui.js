@@ -92,6 +92,21 @@
 				ctx.fillStyle = ic.color;
 				ctx.fillText(ic.glyph, ix, iy + 6);
 			});
+
+			// bênçãos dos santos
+			var bx = 26 + icons.length * 30;
+			Object.keys(G.saints).forEach(function (id) {
+				if (!G.progress.blessings[id]) return;
+				var st = G.saints[id];
+				ctx.fillStyle = 'rgba(10,8,14,0.7)';
+				ctx.fillRect(bx - 12, 54, 24, 24);
+				ctx.strokeStyle = st.color;
+				ctx.lineWidth = 1.5;
+				ctx.strokeRect(bx - 12.5, 53.5, 25, 25);
+				ctx.fillStyle = st.color;
+				ctx.fillText(st.glyph, bx, 72);
+				bx += 30;
+			});
 			ctx.textAlign = 'left';
 
 			// nome da zona
@@ -243,7 +258,7 @@
 
 			ctx.font = '15px Georgia, serif';
 			ctx.fillStyle = 'rgba(232,220,192,0.75)';
-			ctx.fillText('A/D ou ←/→ mover    ESPAÇO/W pular    J atacar', w / 2, h - 74);
+			ctx.fillText('A/D ou ←/→ mover    ESPAÇO/W pular    J atacar    E falar', w / 2, h - 74);
 			ctx.fillText('K ou SHIFT dash    M mudo    ESC pausa', w / 2, h - 48);
 
 			// ruff na base
@@ -267,7 +282,7 @@
 			ctx.fillStyle = '#c9b48a';
 			var lines = [
 				'A/D ou ←/→ mover      ESPAÇO/W pular',
-				'J atacar      K/SHIFT dash',
+				'J atacar      K/SHIFT dash      E falar',
 				'M ' + (G.audio.isMuted() ? 'ativar som' : 'silenciar'),
 				'',
 				'ESC continuar'

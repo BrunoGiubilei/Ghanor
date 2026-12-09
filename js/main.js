@@ -5,6 +5,12 @@
 	var canvas = document.getElementById('game');
 	var ctx = canvas.getContext('2d');
 	var W = 0, H = 0, dpr = 1;
+
+	// Mundo desenhado em baixa resolução e ampliado por um fator inteiro
+	// (nearest-neighbor); HUD e textos ficam na resolução real.
+	var world = document.createElement('canvas');
+	var wctx = world.getContext('2d');
+	var lowW = 0, lowH = 0, pixelScale = 1;
 	var STEP = 1 / 60;
 	var acc = 0, lastTs = 0, time = 0;
 	var state = 'title';
@@ -16,12 +22,14 @@
 	var bossVictoryDone = false;
 	var lastZoneId = null;
 	var gateHintCd = 0;
+	var shrineHintCd = 0;
 	var SAVE_KEY = 'ghanor-save-v2';
 
 	G.game = {
 		level: G.level,
 		player: null,
 		enemies: [],
+		npcs: [],
 		projectiles: [],
 		boss: null
 	};
@@ -36,7 +44,14 @@
 		canvas.height = Math.round(H * dpr);
 		canvas.style.width = W + 'px';
 		canvas.style.height = H + 'px';
-		G.camera.resize(W, H);
+
+		// escala inteira para o visual pixel-perfect (base ~480x270)
+		pixelScale = G.clamp(Math.floor(Math.min(W / 480, H / 270)), 1, 8);
+		lowW = Math.ceil(W / pixelScale);
+		lowH = Math.ceil(H / pixelScale);
+		world.width = lowW;
+		world.height = lowH;
+		G.camera.resize(lowW, lowH);
 	}
 
 	function hasSave() {
@@ -51,6 +66,7 @@
 				maxHp: G.progress.maxHp,
 				shrine: G.progress.shrine,
 				bossDefeated: G.progress.bossDefeated,
+				blessings: G.progress.blessings,
 				explored: Array.prototype.join.call(explored, ''),
 				taken: G.level.pickups.map(function (p, i) { return p.taken ? i : -1; }).filter(function (i) { return i >= 0; })
 			}));
@@ -65,6 +81,7 @@
 			G.progress.maxHp = data.maxHp || 5;
 			G.progress.shrine = data.shrine || null;
 			G.progress.bossDefeated = !!data.bossDefeated;
+			G.progress.blessings = data.blessings || {};
 			if (data.explored) {
 				for (var i = 0; i < explored.length && i < data.explored.length; i++) {
 					explored[i] = data.explored[i] === '1' ? 1 : 0;
@@ -82,6 +99,7 @@
 		G.progress.maxHp = 5;
 		G.progress.shrine = null;
 		G.progress.bossDefeated = false;
+		G.progress.blessings = {};
 	}
 
 	function shrinePos() {
@@ -109,9 +127,41 @@
 		}
 	}
 
+	function revealZone(z) {
+		for (var r = z.oy; r < z.oy + G.ZONE_H; r++) {
+			for (var c = z.ox; c < z.ox + G.ZONE_W; c++) {
+				if (c < 0 || r < 0 || c >= G.level.w || r >= G.level.h) continue;
+				explored[r * G.level.w + c] = 1;
+			}
+		}
+	}
+
+	function grantBlessing(id) {
+		var saint = G.saints[id];
+		var player = G.game.player;
+		G.progress.blessings[id] = true;
+		if (id === 'arnaldo') {
+			G.progress.maxHp += 1;
+			player.maxHp = G.progress.maxHp;
+			player.hp = player.maxHp;
+		} else if (id === 'amelia') {
+			revealZone(G.level.zoneAt(player.x, player.y));
+		}
+		G.audio.shrine();
+		G.particles.burst(player.x + player.w / 2, player.y - 10, saint.color, 30);
+		G.ui.say([{ name: saint.name, text: saint.boon + ': ' + saint.desc + '.' }]);
+		saveGame();
+	}
+
 	function spawnEnemies() {
 		G.game.enemies = G.level.enemySpawns.map(function (s) {
 			return new G.Enemy(s.type, s.x, s.y);
+		});
+	}
+
+	function spawnNpcs() {
+		G.game.npcs = G.level.npcSpawns.map(function (s) {
+			return new G.Npc(s.id, s.x, s.y);
 		});
 	}
 
@@ -142,6 +192,7 @@
 		G.game.player.hp = G.progress.maxHp;
 
 		spawnEnemies();
+		spawnNpcs();
 		spawnBoss();
 		G.camera.follow(G.game.player, G.level, 1, true);
 		state = 'playing';
@@ -164,6 +215,7 @@
 		G.game.player.maxHp = G.progress.maxHp;
 		G.game.projectiles = [];
 		spawnEnemies();
+		spawnNpcs();
 		spawnBoss();
 		G.camera.follow(G.game.player, G.level, 1, true);
 		state = 'playing';
@@ -270,20 +322,37 @@
 		});
 
 		// santuários
+		shrineHintCd -= dt;
 		G.level.shrines.forEach(function (s) {
 			var dx = s.x - pcx, dy = (s.y - 20) - pcy;
-			if (dx * dx + dy * dy < 34 * 34) {
-				if (G.progress.shrine !== s.id) {
-					G.progress.shrine = s.id;
-					player.respawn = { x: s.x - 10, y: s.y - 32 };
-					player.hp = player.maxHp;
-					G.audio.shrine();
-					G.particles.burst(s.x, s.y - 30, '#ffd97a', 20);
-					G.ui.hint('Santuário salvo — ' + s.name);
-					saveGame();
+			if (dx * dx + dy * dy >= 34 * 34) return;
+			if (G.progress.shrine !== s.id) {
+				G.progress.shrine = s.id;
+				player.respawn = { x: s.x - 10, y: s.y - 32 };
+				player.hp = player.maxHp;
+				G.audio.shrine();
+				G.particles.burst(s.x, s.y - 30, '#ffd97a', 20);
+				G.ui.hint('Santuário salvo — ' + s.name);
+				saveGame();
+			}
+			var saint = s.saint && G.saints[s.saint];
+			if (saint && !G.progress.blessings[s.saint]) {
+				if (G.input.justPressed('interact')) {
+					grantBlessing(s.saint);
+				} else if (shrineHintCd <= 0) {
+					shrineHintCd = 3;
+					G.ui.hint('Santuário de ' + saint.name + ' — E para rezar');
 				}
 			}
 		});
+
+		// npcs
+		var nearNpc = null;
+		G.game.npcs.forEach(function (n) {
+			n.update(dt, player);
+			if (n.near && !nearNpc) nearNpc = n;
+		});
+		if (nearNpc && G.input.justPressed('interact')) nearNpc.talk();
 
 		// dicas de portas trancadas
 		gateHintCd -= dt;
@@ -300,7 +369,7 @@
 			if (gate) {
 				gateHintCd = 2.5;
 				G.audio.denied();
-				G.ui.hint(gate === G.T_GATE_B ? 'Selo azul — requer o Salto de Santo Oto' :
+				G.ui.hint(gate === G.T_GATE_B ? 'Selo azul — requer o Salto de Santo Otto' :
 					gate === G.T_GATE_R ? 'Selo vermelho — requer o Ímpeto de Ghanor' :
 					'Selo negro — requer as Garras do Devorador');
 			}
@@ -395,18 +464,19 @@
 	function drawDebug() {
 		ctx.strokeStyle = '#0f0';
 		ctx.lineWidth = 1;
+		var sc = pixelScale;
 		[[G.game.player]].forEach(function (arr) {
 			arr.forEach(function (e) {
 				if (!e) return;
-				ctx.strokeRect(e.x - G.camera.x, e.y - G.camera.y, e.w, e.h);
+				ctx.strokeRect((e.x - G.camera.x) * sc, (e.y - G.camera.y) * sc, e.w * sc, e.h * sc);
 			});
 		});
 		G.game.enemies.forEach(function (e) {
-			ctx.strokeRect(e.x - G.camera.x, e.y - G.camera.y, e.w, e.h);
+			ctx.strokeRect((e.x - G.camera.x) * sc, (e.y - G.camera.y) * sc, e.w * sc, e.h * sc);
 		});
-		if (G.game.boss) ctx.strokeRect(G.game.boss.x - G.camera.x, G.game.boss.y - G.camera.y, G.game.boss.w, G.game.boss.h);
+		if (G.game.boss) ctx.strokeRect((G.game.boss.x - G.camera.x) * sc, (G.game.boss.y - G.camera.y) * sc, G.game.boss.w * sc, G.game.boss.h * sc);
 		var ab = G.game.player && G.game.player.attackBox();
-		if (ab) ctx.strokeRect(ab.x - G.camera.x, ab.y - G.camera.y, ab.w, ab.h);
+		if (ab) ctx.strokeRect((ab.x - G.camera.x) * sc, (ab.y - G.camera.y) * sc, ab.w * sc, ab.h * sc);
 	}
 
 	function render() {
@@ -418,47 +488,55 @@
 			return;
 		}
 
-		G.level.drawBackground(ctx, G.camera, time);
-		ctx.save();
-		G.camera.apply(ctx);
-		G.level.draw(ctx, G.camera, time);
+		wctx.setTransform(1, 0, 0, 1, 0, 0);
+		wctx.clearRect(0, 0, lowW, lowH);
 
-		G.game.enemies.forEach(function (e) { e.draw(ctx, time); });
-		if (G.game.boss) G.game.boss.draw(ctx, time);
+		G.level.drawBackground(wctx, G.camera, time);
+		wctx.save();
+		G.camera.apply(wctx);
+		G.level.draw(wctx, G.camera, time);
+
+		G.game.enemies.forEach(function (e) { e.draw(wctx, time); });
+		G.game.npcs.forEach(function (n) { n.draw(wctx, time); });
+		if (G.game.boss) G.game.boss.draw(wctx, time);
 
 		// projéteis
 		G.game.projectiles.forEach(function (p) {
-			ctx.globalAlpha = 0.25;
-			ctx.fillStyle = p.color || '#fff';
-			ctx.beginPath();
-			ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
-			ctx.fill();
-			ctx.globalAlpha = 1;
-			ctx.fillStyle = '#fff';
-			ctx.beginPath();
-			ctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2);
-			ctx.fill();
+			wctx.globalAlpha = 0.25;
+			wctx.fillStyle = p.color || '#fff';
+			wctx.beginPath();
+			wctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
+			wctx.fill();
+			wctx.globalAlpha = 1;
+			wctx.fillStyle = '#fff';
+			wctx.beginPath();
+			wctx.arc(p.x, p.y, p.r * 0.7, 0, Math.PI * 2);
+			wctx.fill();
 		});
 
-		G.game.player.draw(ctx, time);
-		G.particles.draw(ctx);
-		ctx.restore();
+		G.game.player.draw(wctx, time);
+		G.particles.draw(wctx);
+		wctx.restore();
 
 		var player = G.game.player;
 
-		// luz ao redor do jogador + vinheta
+		// luz ao redor do jogador + vinheta (no mundo reduzido)
 		var px = player.x + player.w / 2 - G.camera.x - G.camera.ox;
 		var py = player.y + player.h / 2 - G.camera.y - G.camera.oy;
-		var lg = ctx.createRadialGradient(px, py, 24, px, py, 300);
+		var lg = wctx.createRadialGradient(px, py, 10, px, py, 120);
 		lg.addColorStop(0, 'rgba(255,220,150,0.10)');
 		lg.addColorStop(1, 'rgba(0,0,0,0)');
-		ctx.fillStyle = lg;
-		ctx.fillRect(0, 0, W, H);
-		var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.36, W / 2, H / 2, Math.max(W, H) * 0.78);
+		wctx.fillStyle = lg;
+		wctx.fillRect(0, 0, lowW, lowH);
+		var vg = wctx.createRadialGradient(lowW / 2, lowH / 2, Math.min(lowW, lowH) * 0.36, lowW / 2, lowH / 2, Math.max(lowW, lowH) * 0.78);
 		vg.addColorStop(0, 'rgba(0,0,0,0)');
-		vg.addColorStop(1, 'rgba(0,0,0,0.34)');
-		ctx.fillStyle = vg;
-		ctx.fillRect(0, 0, W, H);
+		vg.addColorStop(1, 'rgba(0,0,0,0.38)');
+		wctx.fillStyle = vg;
+		wctx.fillRect(0, 0, lowW, lowH);
+
+		// ampliação inteira, sem suavização
+		ctx.imageSmoothingEnabled = false;
+		ctx.drawImage(world, 0, 0, lowW, lowH, 0, 0, lowW * pixelScale, lowH * pixelScale);
 
 		G.ui.drawHUD(ctx, W, H, player, G.game.boss);
 		G.ui.drawMinimap(ctx, W, H, G.level, explored, player, G.game.boss);
